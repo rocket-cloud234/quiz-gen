@@ -1,0 +1,382 @@
+
+/* =========================================
+   QUIZGEN TOPBAR
+========================================= */
+
+.quizgen-topbar {
+  width: 100%;
+  height: 82px;
+  min-height: 82px;
+  padding: 0 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+
+  position: sticky;
+  top: 0;
+  z-index: 40;
+
+  box-sizing: border-box;
+
+  background: var(--background, #ffffff);
+  border-bottom: 1px solid var(--border, #e9e9ed);
+}
+
+/* =========================================
+   DESKTOP PAGE HEADING
+========================================= */
+
+.quizgen-topbar-heading {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+  height: 100%;
+}
+
+.quizgen-topbar-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin: 0;
+  padding: 0;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  color: var(--muted, #8b8b96);
+  white-space: nowrap;
+}
+
+.quizgen-topbar-breadcrumb span {
+  color: var(--border, #d8d8df);
+}
+
+.quizgen-topbar-heading h2 {
+  margin: 0;
+  padding: 0;
+
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+
+  color: var(--foreground, #18181b);
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================
+   RIGHT SECTION
+========================================= */
+
+.quizgen-topbar-right {
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+}
+
+/* =========================================
+   PROFILE
+========================================= */
+
+.quizgen-topbar-profile {
+  width: 46px;
+  height: 46px;
+  min-width: 46px;
+
+  padding: 0;
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  overflow: hidden;
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  background: var(--card, #ffffff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: 12px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.quizgen-topbar-profile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  background: var(--hover, #f4f4f5);
+}
+
+.quizgen-topbar-profile:hover {
+  border-color: var(--primary, #6366f1);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12);
+  transform: scale(1.05);
+}
+
+.quizgen-topbar-profile:active {
+  transform: scale(0.96);
+}
+
+.quizgen-topbar-profile:focus-visible {
+  outline: 2px solid var(--primary, #6366f1);
+  outline-offset: 3px;
+}
+
+.quizgen-topbar-profile svg {
+  display: block;
+}
+
+/* =========================================
+   MOBILE BRANDING
+========================================= */
+
+.quizgen-mobile-brand {
+  display: none;
+
+  align-items: center;
+  justify-content: flex-start;
+
+  height: 100%;
+  flex: 1;
+  min-width: 0;
+
+  position: static;
+  top: auto;
+}
+
+.quizgen-mobile-brand .qg-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  height: 100%;
+  margin: 0;
+  padding: 0;
+
+  text-decoration: none;
+}
+
+.quizgen-mobile-brand .qg-brand img {
+  display: block;
+
+  width: 34px;
+  height: 34px;
+
+  margin: 0;
+  padding: 0;
+
+  object-fit: contain;
+  object-position: center;
+
+  flex-shrink: 0;
+}
+
+.quizgen-mobile-brand .qg-brand-details {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.quizgen-mobile-brand .qg-brand-details h1 {
+  margin: 0;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+
+  font-size: 23px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -0.9px;
+}
+
+/* =========================================
+   DARK MODE
+========================================= */
+
+.quizgen-app:not(.light-mode) .quizgen-topbar {
+  background: var(--background, #111113);
+  border-bottom-color: var(--border, #27272a);
+}
+
+.quizgen-app:not(.light-mode) .quizgen-topbar-heading h2 {
+  color: var(--foreground, #fafafa);
+}
+
+.quizgen-app:not(.light-mode) .quizgen-topbar-breadcrumb {
+  color: var(--muted, #71717a);
+}
+
+.quizgen-app:not(.light-mode) .quizgen-topbar-breadcrumb span {
+  color: var(--border, #3f3f46);
+}
+
+.quizgen-app:not(.light-mode) .quizgen-topbar-profile {
+  background: #202024;
+  border-color: #35353b;
+}
+
+.quizgen-app:not(.light-mode) .quizgen-topbar-profile:hover {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 4px rgba(129, 140, 248, 0.15);
+}
+
+.quizgen-app:not(.light-mode) .quizgen-mobile-brand {
+  color: #fafafa;
+}
+
+/* =========================================
+   TABLET + MOBILE
+   768 x 1024 INCLUDED
+========================================= */
+
+@media (max-width: 768px) {
+
+  .quizgen-topbar {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 20px;
+    gap: 14px;
+  }
+
+  /* Hide desktop heading */
+
+  .quizgen-topbar-heading {
+    display: none;
+  }
+
+  /* Show mobile branding */
+
+  .quizgen-mobile-brand {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+
+    height: 100%;
+
+    position: static;
+    top: auto;
+    transform: none;
+  }
+
+  .quizgen-mobile-brand .qg-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 100%;
+    transform: none;
+  }
+
+  .quizgen-mobile-brand .qg-brand-details {
+    display: flex;
+    align-items: center;
+    height: 100%;
+  }
+
+  .quizgen-topbar-profile {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 11px;
+  }
+}
+
+/* =========================================
+   SMALL PHONES
+========================================= */
+
+@media (max-width: 480px) {
+
+  .quizgen-topbar {
+    height: 62px;
+    min-height: 62px;
+    padding: 0 16px;
+    gap: 10px;
+  }
+
+  .quizgen-mobile-brand .qg-brand {
+    gap: 9px;
+  }
+
+  .quizgen-mobile-brand .qg-brand img {
+    width: 33px;
+    height: 33px;
+  }
+
+  .quizgen-mobile-brand .qg-brand-details h1 {
+    font-size: 22px;
+  }
+
+  .quizgen-topbar-profile {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+  }
+
+  .quizgen-topbar-profile svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+
+/* =========================================
+   EXTRA SMALL PHONES
+========================================= */
+
+@media (max-width: 360px) {
+
+  .quizgen-topbar {
+    height: 58px;
+    min-height: 58px;
+    padding: 0 13px;
+  }
+
+  .quizgen-mobile-brand .qg-brand img {
+    width: 31px;
+    height: 31px;
+  }
+
+  .quizgen-mobile-brand .qg-brand-details h1 {
+    font-size: 21px;
+  }
+
+  .quizgen-topbar-profile {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 9px;
+  }
+}
