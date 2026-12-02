@@ -467,60 +467,63 @@ export default function Home() {
   // SAVE TO DATABASE
   // -------------------------
 
-  async function saveToDatabase(): Promise<void> {
-    if (!quiz) {
-      setError("Please generate a quiz first.");
-      return;
-    }
-
-    if (!isMetadataComplete) {
-      setError("Please complete all three required fields.");
-      return;
-    }
-
-    if (saving || loading) return;
-
-    setSaving(true);
-    setError("");
-    setSuccessMessage("");
-
-    try {
-      const exportQuiz = getExportQuiz(quiz);
-
-      const response = await fetch("/api/quizzes", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(exportQuiz),
-      });
-
-      const data: SaveQuizResponse = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(
-          data.error ||
-            data.message ||
-            "Failed to save quiz."
-        );
-      }
-
-      setSavedQuizId(data.quizId || "");
-      setSuccessMessage("Quiz saved to your Library successfully.");
-
-      window.location.href = "/quiz-library";
-    } catch (error: unknown) {
-      console.error("Library save failed:", error);
-
-      setError(
-        error instanceof Error
-          ? error.message
-          : "Failed to save quiz."
-      );
-    } finally {
-      setSaving(false);
-    }
+  
+async function saveToDatabase(): Promise<void> {
+  if (!quiz) {
+    setError("Please generate a quiz first.");
+    return;
   }
+
+  if (!isMetadataComplete) {
+    setError("Please complete all three required fields.");
+    return;
+  }
+
+  if (saving || loading) return;
+
+  setSaving(true);
+  setError("");
+  setSuccessMessage("");
+
+  try {
+    const exportQuiz = getExportQuiz(quiz);
+
+    const response = await fetch("/api/quizzes", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(exportQuiz),
+    });
+
+    const data: SaveQuizResponse = await response.json();
+
+    if (!response.ok || !data.success) {
+      throw new Error(
+        data.error ||
+          data.message ||
+          "Failed to save quiz."
+      );
+    }
+
+    setSavedQuizId(data.quizId || "");
+    setSuccessMessage("Quiz saved to your Library successfully.");
+
+    window.location.href = "/quiz-library";
+  } catch (error: unknown) {
+    console.error("Library save failed:", error);
+
+    setError(
+      error instanceof Error
+        ? error.message
+        : "Failed to save quiz."
+    );
+  } finally {
+    setSaving(false);
+  }
+}
+
 
   // -------------------------
   // FILE SIZE
