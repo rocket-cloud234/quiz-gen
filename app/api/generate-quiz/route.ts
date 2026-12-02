@@ -3,7 +3,6 @@ import OpenAI from "openai";
 import { NextResponse } from "next/server";
 import mammoth from "mammoth";
 import { extractText, getDocumentProxy } from "unpdf";
-import { createWorker } from "tesseract.js";
 
 export const maxDuration = 300;
 
@@ -22,7 +21,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const CHUNK_SIZE = 7500;
 const CHUNK_OVERLAP = 700;
 
-const ALLOWED_EXTENSIONS = ["pdf", "jpg", "jpeg", "png", "docx"];
+const ALLOWED_EXTENSIONS = ["pdf", "docx"];
 
 const MODEL =
   process.env.AIROUTER_MODEL || "openai/gpt-5.6-luna-fast";
@@ -57,13 +56,6 @@ type ValidatedQuiz = {
 type DocumentPage = {
   page: number;
   text: string;
-};
-
-type AIResult = {
-  hasExistingMcqs?: boolean;
-  title?: string;
-  subject?: string;
-  questions?: QuizQuestionInput[];
 };
 
 type RepairResult = {
@@ -936,30 +928,7 @@ async function extractDocxPages(
 }
 
 // ======================================================
-// IMAGE OCR
-// ======================================================
-
-async function extractImagePages(
-  buffer: Buffer
-): Promise<DocumentPage[]> {
-  const worker = await createWorker("eng");
-
-  try {
-    const result = await worker.recognize(buffer);
-
-    return [
-      {
-        page: 1,
-        text: result.data.text || "",
-      },
-    ];
-  } finally {
-    await worker.terminate();
-  }
-}
-
-// ======================================================
-// FILE EXTRACTION
+// FILE EXTRACTION - PDF AND DOCX ONLY
 // ======================================================
 
 async function extractFilePages(
@@ -975,13 +944,8 @@ async function extractFilePages(
     case "docx":
       return extractDocxPages(buffer);
 
-    case "jpg":
-    case "jpeg":
-    case "png":
-      return extractImagePages(buffer);
-
     default:
-      throw new Error("Unsupported file format.");
+      throw new Error("Unsupported file format. Please upload PDF or DOCX.");
   }
 }
 
@@ -1144,6 +1108,7 @@ export async function POST(request: Request) {
       );
     }
 
+    // STEP 1: Validate extension.
     const extension = getFileExtension(file.name);
 
     if (!ALLOWED_EXTENSIONS.includes(extension)) {
@@ -1151,13 +1116,36 @@ export async function POST(request: Request) {
         {
           success: false,
           error:
-            "Unsupported file format. Upload PDF, DOCX, JPG, JPEG, or PNG.",
+            "Unsupported file format. Please upload a PDF or DOCX file.",
         },
         { status: 400 }
       );
     }
 
-    // STEP 1: Extract document text.
+    // STEP 2: Validate file MIME type.
+    const allowedMimeTypes: Record<string, string[]> = {
+      pdf: ["application/pdf"],
+      docx: [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "application/octet-stream",
+        "",
+      ],
+    };
+
+    if (
+      !allowedMimeTypes[extension].includes(file.type)
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            "Invalid file type. Only PDF and DOCX documents are supported.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // STEP 3: Extract document text.
     const pages = await extractFilePages(file, extension);
 
     const readablePages = pages.filter(
@@ -1174,13 +1162,13 @@ export async function POST(request: Request) {
         {
           success: false,
           error:
-            "Not enough readable text found. If this is a scanned PDF, OCR processing may be required.",
+            "Not enough readable text found. Please upload a text-based PDF or DOCX document.",
         },
         { status: 400 }
       );
     }
 
-    // STEP 2: Create page-aware chunks.
+    // STEP 4: Create page-aware chunks.
     const chunks = createDocumentChunks(readablePages);
 
     if (chunks.length === 0) {
@@ -1201,7 +1189,7 @@ export async function POST(request: Request) {
       .map((page) => `[PAGE ${page.page}]\n${page.text}`)
       .join("\n\n");
 
-    // STEP 3: Extract existing MCQs from every chunk.
+    // STEP 5: Extract existing MCQs from every chunk.
     const extractedQuestions: QuizQuestionInput[] = [];
 
     let foundExistingMcqs = false;
@@ -1251,7 +1239,7 @@ export async function POST(request: Request) {
       extractedQuestions.push(...questions);
     }
 
-    // STEP 4: Remove overlap duplicates.
+    // STEP 6: Remove overlap duplicates.
     const uniqueExtractedQuestions =
       removeDuplicateQuestions(extractedQuestions);
 
@@ -1261,7 +1249,7 @@ export async function POST(request: Request) {
     let repairedCount = 0;
     let skippedCount = 0;
 
-    // STEP 5: If existing MCQs exist, repair and use them.
+    // STEP 7: If existing MCQs exist, repair and use them.
     if (foundExistingMcqs) {
       if (uniqueExtractedQuestions.length === 0) {
         throw new Error(
@@ -1302,7 +1290,7 @@ export async function POST(request: Request) {
         message += ` ${skippedCount} question(s) could not be repaired and were skipped.`;
       }
     } else {
-      // STEP 6: Generate questions only when no existing MCQs exist.
+      // STEP 8: Generate questions only when no existing MCQs exist.
       const generatedQuestions: QuizQuestionInput[] = [];
 
       for (let i = 0; i < chunks.length; i++) {
@@ -1374,7 +1362,7 @@ export async function POST(request: Request) {
       }
     }
 
-    // STEP 7: Return the quiz.
+    // STEP 9: Return the quiz.
     console.log(
       `Completed: ${quiz.questions.length} question(s). Mode: ${mode}. Repaired: ${repairedCount}. Skipped: ${skippedCount}.`
     );

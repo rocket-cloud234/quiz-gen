@@ -16,7 +16,6 @@ import {
   RefreshCw,
   ChevronDown,
   Database,
-  BookOpen,
   ArrowUpRight,
   ShieldCheck,
   FileCheck2,
@@ -142,13 +141,7 @@ const subjects: Subject[] = [
   },
 ];
 
-const validExtensions: string[] = [
-  "pdf",
-  "jpg",
-  "jpeg",
-  "png",
-  "docx",
-];
+const validExtensions: string[] = ["pdf", "docx"];
 
 // -------------------------
 // COMPONENT
@@ -232,7 +225,7 @@ export default function Home() {
     const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
 
     if (!validExtensions.includes(extension)) {
-      setError("Please upload a PDF, JPG, PNG or DOCX file.");
+      setError("Please upload a PDF or DOCX file.");
       return;
     }
 
@@ -467,63 +460,61 @@ export default function Home() {
   // SAVE TO DATABASE
   // -------------------------
 
-  
-async function saveToDatabase(): Promise<void> {
-  if (!quiz) {
-    setError("Please generate a quiz first.");
-    return;
-  }
-
-  if (!isMetadataComplete) {
-    setError("Please complete all three required fields.");
-    return;
-  }
-
-  if (saving || loading) return;
-
-  setSaving(true);
-  setError("");
-  setSuccessMessage("");
-
-  try {
-    const exportQuiz = getExportQuiz(quiz);
-
-    const response = await fetch("/api/quizzes", {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(exportQuiz),
-    });
-
-    const data: SaveQuizResponse = await response.json();
-
-    if (!response.ok || !data.success) {
-      throw new Error(
-        data.error ||
-          data.message ||
-          "Failed to save quiz."
-      );
+  async function saveToDatabase(): Promise<void> {
+    if (!quiz) {
+      setError("Please generate a quiz first.");
+      return;
     }
 
-    setSavedQuizId(data.quizId || "");
-    setSuccessMessage("Quiz saved to your Library successfully.");
+    if (!isMetadataComplete) {
+      setError("Please complete all three required fields.");
+      return;
+    }
 
-    window.location.href = "/quiz-library";
-  } catch (error: unknown) {
-    console.error("Library save failed:", error);
+    if (saving || loading) return;
 
-    setError(
-      error instanceof Error
-        ? error.message
-        : "Failed to save quiz."
-    );
-  } finally {
-    setSaving(false);
+    setSaving(true);
+    setError("");
+    setSuccessMessage("");
+
+    try {
+      const exportQuiz = getExportQuiz(quiz);
+
+      const response = await fetch("/api/quizzes", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(exportQuiz),
+      });
+
+      const data: SaveQuizResponse = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.error ||
+            data.message ||
+            "Failed to save quiz."
+        );
+      }
+
+      setSavedQuizId(data.quizId || "");
+      setSuccessMessage("Quiz saved to your Library successfully.");
+
+      window.location.href = "/quiz-library";
+    } catch (error: unknown) {
+      console.error("Library save failed:", error);
+
+      setError(
+        error instanceof Error
+          ? error.message
+          : "Failed to save quiz."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
-}
-
 
   // -------------------------
   // FILE SIZE
@@ -545,8 +536,6 @@ async function saveToDatabase(): Promise<void> {
         <Topbar title="Create quiz" />
 
         <div className="dashboard-content">
-          {/* MAIN WORKSPACE */}
-
           <section
             className={`create-section ${
               quiz ? "compact-workspace" : ""
@@ -581,7 +570,7 @@ async function saveToDatabase(): Promise<void> {
                 ref={fileInputRef}
                 type="file"
                 hidden
-                accept=".pdf,.jpg,.jpeg,.png,.docx"
+                accept=".pdf,.docx"
                 onChange={(event) =>
                   handleFile(event.target.files?.[0])
                 }
@@ -593,10 +582,10 @@ async function saveToDatabase(): Promise<void> {
                     <Upload size={23} />
                   </div>
 
-                  <h4>Drag and drop your file here</h4>
+                  <h4>Drag and drop your document here</h4>
 
                   <p>
-                    Or browse your device to select a document.
+                    Or browse your device to select a PDF or DOCX document.
                   </p>
 
                   <button
@@ -612,10 +601,6 @@ async function saveToDatabase(): Promise<void> {
 
                   <div className="upload-support">
                     <span>PDF</span>
-                    <i />
-                    <span>JPG</span>
-                    <i />
-                    <span>PNG</span>
                     <i />
                     <span>DOCX</span>
                     <span className="upload-size">
@@ -725,8 +710,6 @@ async function saveToDatabase(): Promise<void> {
             {quiz && (
               <div className="generated-quiz-content">
                 <div className="workspace-divider" />
-
-                {/* SUCCESS HEADER */}
 
                 <div className="generated-quiz-header">
                   <div className="generated-heading">
