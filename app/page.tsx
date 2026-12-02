@@ -20,8 +20,6 @@ import {
   ArrowUpRight,
   ShieldCheck,
   FileCheck2,
-  WandSparkles,
-  Layers3,
 } from "lucide-react";
 
 import Sidebar from "./components/Sidebar";
@@ -44,7 +42,6 @@ interface Question {
   question: string;
   options: string[];
   answer: number | null;
-  explanation: string;
 }
 
 interface Quiz {
@@ -64,7 +61,6 @@ interface RawQuestion {
   question?: unknown;
   options?: unknown;
   answer?: unknown;
-  explanation?: unknown;
 }
 
 interface ExportQuiz {
@@ -425,10 +421,6 @@ export default function Home() {
             question: question.question.trim(),
             options: validOptions,
             answer: answer as number | null,
-            explanation:
-              typeof question.explanation === "string"
-                ? question.explanation
-                : "",
           };
         }
       );
@@ -550,7 +542,6 @@ export default function Home() {
         <Topbar title="Create quiz" />
 
         <div className="dashboard-content">
-
           {/* MAIN WORKSPACE */}
 
           <section
@@ -558,7 +549,6 @@ export default function Home() {
               quiz ? "compact-workspace" : ""
             }`}
           >
-
             <div
               className={`upload-area ${
                 dragging ? "dragging" : ""
@@ -600,9 +590,7 @@ export default function Home() {
                     <Upload size={23} />
                   </div>
 
-                  <h4>
-                    Drag and drop your file here
-                  </h4>
+                  <h4>Drag and drop your file here</h4>
 
                   <p>
                     Or browse your device to select a document.
@@ -627,7 +615,9 @@ export default function Home() {
                     <span>PNG</span>
                     <i />
                     <span>DOCX</span>
-                    <span className="upload-size">Maximum 10 MB</span>
+                    <span className="upload-size">
+                      Maximum 10 MB
+                    </span>
                   </div>
                 </div>
               ) : (
@@ -731,7 +721,6 @@ export default function Home() {
 
             {quiz && (
               <div className="generated-quiz-content">
-
                 <div className="workspace-divider" />
 
                 {/* SUCCESS HEADER */}
@@ -768,8 +757,6 @@ export default function Home() {
                 {/* METADATA */}
 
                 <div className="workspace-label metadata-title">
-              
-
                   <div>
                     <h4>Organize your quiz</h4>
                     <p>
@@ -779,7 +766,6 @@ export default function Home() {
                 </div>
 
                 <div className="subject-selection compact-metadata">
-
                   <div className="subject-selection-info">
                     <label htmlFor="collection-name">
                       Collection name
@@ -942,12 +928,9 @@ export default function Home() {
                     )}
                   </button>
                 </div>
-
               </div>
             )}
           </section>
-
-
         </div>
       </main>
     </div>

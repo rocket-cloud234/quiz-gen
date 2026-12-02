@@ -1,3 +1,4 @@
+
 import mongoose from "mongoose";
 
 const questionSchema = new mongoose.Schema(
@@ -22,11 +23,6 @@ const questionSchema = new mongoose.Schema(
       type: Number,
       default: null,
       min: 0,
-    },
-
-    explanation: {
-      type: String,
-      default: "",
     },
   },
   { _id: false }

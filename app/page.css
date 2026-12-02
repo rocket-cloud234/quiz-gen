@@ -788,12 +788,10 @@ select:focus-visible {
   .dashboard-content {
     width: 100%;
     min-height: calc(100dvh - 65px);
-
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     justify-content: center;
-
-    padding: 25px 18px 55px;
+    padding: 25px 18px;
   }
 
   .create-section {
@@ -809,11 +807,14 @@ select:focus-visible {
 
 @media (max-width: 650px) {
   .dashboard-content {
-    padding: 22px 16px 65px;
+    min-height: calc(100dvh - 65px);
+    padding: 22px 16px;
+    align-items: center;
+    justify-content: center;
   }
 
   .create-section {
-    margin-bottom: 0;
+    margin: auto;
   }
 
   .upload-area {
